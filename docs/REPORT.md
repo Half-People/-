@@ -3,6 +3,7 @@
 | 項目 | 內容 |
 | --- | --- |
 | 姓名／學號 | 劉筱駿 / isu11303305a |
+| 姓名／學號 |  / isu11303304a |
 | 日期 | 2026-11-19 |
 | 價目來源 | <https://halphastech.com/quote>（2026-11-19 抓取，TWD） |
 | 執行環境 | Python 3.13、SQLite 3、webui2 2.5.8、Windows 11 |
