@@ -1,0 +1,371 @@
+{
+  "generated_at": "2026-11-19T10:38:10+08:00",
+  "tests": {
+    "test_bridge": 33,
+    "test_client": 13,
+    "test_database": 36,
+    "test_engine": 80,
+    "test_protocol": 20,
+    "test_server": 40
+  },
+  "loc": {
+    "domain": 756,
+    "storage": 230,
+    "transport": 709,
+    "ui-python": 497,
+    "ui-frontend": 1167,
+    "cli": 331,
+    "tests": 1482,
+    "tools": 379,
+    "total": 5551
+  },
+  "plans": [
+    {
+      "name": "基礎版",
+      "price": 3000,
+      "code": "basic"
+    },
+    {
+      "name": "標準版",
+      "price": 15000,
+      "code": "std"
+    },
+    {
+      "name": "進階版",
+      "price": 32000,
+      "code": "adv"
+    },
+    {
+      "name": "單獨 UI / UX 設計",
+      "price": 5000,
+      "code": "uiux"
+    },
+    {
+      "name": "網站重構 / 效能優化",
+      "price": 40000,
+      "code": "refactor"
+    },
+    {
+      "name": "技術咨詢",
+      "price": 1000,
+      "code": "consult"
+    }
+  ],
+  "discounts": [
+    {
+      "name": "SEO 基礎設定",
+      "list": 9000,
+      "basic": 9000,
+      "std": 8550,
+      "adv": 6750
+    },
+    {
+      "name": "商品管理",
+      "list": 5500,
+      "basic": 5500,
+      "std": 5225,
+      "adv": 4125
+    },
+    {
+      "name": "表單 / 預約系統",
+      "list": 8000,
+      "basic": 8000,
+      "std": 8000,
+      "adv": 6000
+    },
+    {
+      "name": "Google 廣告投放",
+      "list": 5000,
+      "basic": 5000,
+      "std": 4750,
+      "adv": 3750
+    },
+    {
+      "name": "多語系（每多一種語言）",
+      "list": 3000,
+      "basic": 3000,
+      "std": 2850,
+      "adv": 2250
+    }
+  ],
+  "quotes": {
+    "1": {
+      "currency": "TWD",
+      "created_at": "2026-11-19T10:37:51+08:00",
+      "base": {
+        "code": "std",
+        "name": "標準版",
+        "price": 15000,
+        "desc": "3 頁客製設計・3 次部署前修改・1 次部署後修改・1 年主機代理・1 年子域名"
+      },
+      "items": [
+        {
+          "name": "標準版",
+          "detail": "base",
+          "qty": 1,
+          "unit": "",
+          "unit_price": 15000,
+          "amount": 15000,
+          "note": "3 頁客製設計・3 次部署前修改・1 次部署後修改・1 年主機代理・1 年子域名"
+        },
+        {
+          "name": "企業 / 品牌官網",
+          "detail": "type:corporate",
+          "qty": 1,
+          "unit": "",
+          "unit_price": 5000,
+          "amount": 5000,
+          "note": "進階版 75 折"
+        },
+        {
+          "name": "輕量級內容製作代理",
+          "detail": "content",
+          "qty": 1,
+          "unit": "",
+          "unit_price": 9000,
+          "amount": 9000,
+          "note": "起價"
+        },
+        {
+          "name": "SEO 基礎設定",
+          "detail": "seo",
+          "qty": 1,
+          "unit": "",
+          "unit_price": 8550,
+          "amount": 8550,
+          "note": "標準版 95 折"
+        },
+        {
+          "name": "表單 / 預約系統",
+          "detail": "form",
+          "qty": 1,
+          "unit": "",
+          "unit_price": 8000,
+          "amount": 8000,
+          "note": ""
+        },
+        {
+          "name": "多加一個功能區域",
+          "detail": "qty:extra_area",
+          "qty": 1,
+          "unit": "／區",
+          "unit_price": 1000,
+          "amount": 1000,
+          "note": ""
+        }
+      ],
+      "recurring_items": [
+        {
+          "name": "主機代理",
+          "detail": "host",
+          "qty": 1,
+          "unit": " 年",
+          "unit_price": 1000,
+          "amount": 1000,
+          "note": "方案含 1 年"
+        },
+        {
+          "name": "每月維護",
+          "detail": "maintenance",
+          "qty": 24,
+          "unit": " 個月",
+          "unit_price": 1200,
+          "amount": 28800,
+          "note": "1,200／月 × 24 個月"
+        },
+        {
+          "name": "自訂網域",
+          "detail": "domain",
+          "qty": 2,
+          "unit": " 年",
+          "unit_price": 700,
+          "amount": 1400,
+          "note": ""
+        }
+      ],
+      "one_time_total": 46550,
+      "recurring_total": 31200,
+      "first_period_total": 77750,
+      "period_months": 24,
+      "warnings": [
+        "此為估算起價，實際金額依需求、內容與工期調整。",
+        "標示「起」的項目為起價，需洽談後確認。"
+      ],
+      "spec": {
+        "base": "std",
+        "types": [
+          "corporate"
+        ],
+        "style": "tech",
+        "content": "light",
+        "options": [
+          "seo",
+          "form"
+        ],
+        "extra_areas": 1,
+        "languages": 1,
+        "host_years": 2,
+        "domain_years": 2,
+        "extra_pre_changes": 0,
+        "extra_post_changes": 0,
+        "source_code": false,
+        "sensitive": false
+      },
+      "quote_id": 1,
+      "client": "小明"
+    },
+    "2": {
+      "currency": "TWD",
+      "created_at": "2026-11-19T10:37:51+08:00",
+      "base": {
+        "code": "adv",
+        "name": "進階版",
+        "price": 32000,
+        "desc": "最多 6 頁客製・5 次部署前修改・2 次部署後修改・複雜後台內容管理・2 年主機代理＋2 年自訂域名"
+      },
+      "items": [
+        {
+          "name": "進階版",
+          "detail": "base",
+          "qty": 1,
+          "unit": "",
+          "unit_price": 32000,
+          "amount": 32000,
+          "note": "最多 6 頁客製・5 次部署前修改・2 次部署後修改・複雜後台內容管理・2 年主機代理＋2 年自訂域名"
+        },
+        {
+          "name": "電商 / 購物網站",
+          "detail": "type:ecommerce",
+          "qty": 1,
+          "unit": "",
+          "unit_price": 5000,
+          "amount": 5000,
+          "note": "僅標準版／進階版"
+        },
+        {
+          "name": "金流串接",
+          "detail": "payment",
+          "qty": 1,
+          "unit": "",
+          "unit_price": 11250,
+          "amount": 11250,
+          "note": "進階版 75 折"
+        },
+        {
+          "name": "商品管理",
+          "detail": "product_mgmt",
+          "qty": 1,
+          "unit": " 起",
+          "unit_price": 4125,
+          "amount": 4125,
+          "note": "進階版 75 折"
+        },
+        {
+          "name": "會員系統 / 登入",
+          "detail": "member",
+          "qty": 1,
+          "unit": " 起",
+          "unit_price": 13000,
+          "amount": 13000,
+          "note": ""
+        },
+        {
+          "name": "SEO 基礎設定",
+          "detail": "seo",
+          "qty": 1,
+          "unit": "",
+          "unit_price": 6750,
+          "amount": 6750,
+          "note": "進階版 75 折"
+        }
+      ],
+      "recurring_items": [
+        {
+          "name": "主機代理",
+          "detail": "host",
+          "qty": 0,
+          "unit": " 年",
+          "unit_price": 1000,
+          "amount": 0,
+          "note": "方案含 2 年"
+        },
+        {
+          "name": "每月維護",
+          "detail": "maintenance",
+          "qty": 24,
+          "unit": " 個月",
+          "unit_price": 1200,
+          "amount": 28800,
+          "note": "1,200／月 × 24 個月"
+        },
+        {
+          "name": "自訂網域",
+          "detail": "domain",
+          "qty": 0,
+          "unit": " 年",
+          "unit_price": 700,
+          "amount": 0,
+          "note": "方案含 2 年"
+        }
+      ],
+      "one_time_total": 72125,
+      "recurring_total": 28800,
+      "first_period_total": 100925,
+      "period_months": 24,
+      "warnings": [
+        "此為估算起價，實際金額依需求、內容與工期調整。",
+        "標示「起」的項目為起價，需洽談後確認。"
+      ],
+      "spec": {
+        "base": "adv",
+        "types": [
+          "ecommerce"
+        ],
+        "style": "luxury",
+        "content": "self",
+        "options": [
+          "payment",
+          "product_mgmt",
+          "member",
+          "seo"
+        ],
+        "extra_areas": 0,
+        "languages": 1,
+        "host_years": 2,
+        "domain_years": 2,
+        "extra_pre_changes": 0,
+        "extra_post_changes": 0,
+        "source_code": false,
+        "sensitive": false
+      },
+      "quote_id": 2,
+      "client": "小美"
+    }
+  },
+  "db": {
+    "question_count": 34,
+    "total_queries": 2,
+    "quote_count": 2,
+    "chat_count": 3
+  },
+  "perf": {
+    "sequential": {
+      "count": 500,
+      "seconds": 2.589,
+      "ms_each": 5.18,
+      "per_second": 193.0
+    },
+    "concurrent": {
+      "clients": 20,
+      "per_client": 50,
+      "total": 1000,
+      "seconds": 5.329,
+      "per_second": 188.0
+    },
+    "quote": {
+      "count": 200,
+      "seconds": 1.37,
+      "ms_each": 6.85
+    }
+  }
+}

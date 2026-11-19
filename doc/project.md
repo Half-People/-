@@ -1,0 +1,93 @@
+# 工作筆記：網頁報價協作系統（Web Quote Collaboration System）
+
+## 🧭 專案大方向與核心細節 (Project Vision & Blueprint)
+> ⚠️ 核心錨點：這個區塊定義專案要幹嘛，AI 不准刪。任何改動都要對得上這裡。
+
+* **【專案終極目標】**：一套分層設計的多人報價協作系統。多個客戶端透過 TCP（NDJSON）連上同一台伺服器討論網站需求，伺服器依 halphastech.com 公開價目即時產生 TWD 報價單並廣播；伺服器與客戶端各有一個以 `webui2` 實作的本地桌面介面（三個頁面：伺服器主控台、討論室、報價試算）。交付物包含程式、測試、架構圖、正式報告。
+* **【核心業務邏輯與細節】**：
+  1. 金額只能由伺服器計算；客戶端只送需求 spec。
+  2. 價格來自 halphastech.com（2026-11-19 抓的 48 項），不得自創。
+  3. 折扣只套在有標 `std` / `adv` 的項目：標準版 95 折、進階版 75 折、基礎版原價。
+  4. 電商、金流、會員、商品管理+、源代碼僅限標準版／進階版。
+  5. 後台內容管理必須搭配主機代理。
+  6. 主機 1,000／年；維護基礎 300／月、其他 1,200／月；敏感內容兩者加倍。
+  7. 源代碼 100,000，會取消方案贈送的主機年。
+  8. 進階版主機滿 8 年再送 2 年；進階版含 2 年網域。
+  9. 討論訊息與報價單都要廣播給所有連線。
+  10. 協定為 NDJSON：一行一個 JSON、UTF-8、單筆上限 64 KiB。
+  11. UI 只負責呈現，狀態一律留在 Python（頁面換頁不影響連線）。
+* **【架構設計哲學】**：四層分離且單向依賴 `ui → transport → domain`、`transport → storage`、`domain` 不依賴任何人。`domain` 為純計算（無 I/O、無網路），因此可用單元測試鎖住每一條金額規則。UI 與 CLI 共用同一條 `RoomClient` 與同一份 `Bridge`，避免行為分叉。不做 framework magic，也不引入 ORM。
+* **【長期擴充規劃】**：價目改由資料庫或 CMS 管理、WebSocket 版網頁討論室、報價單 PDF 與寄送、SQLite 寫入集中為單一 writer 執行緒、多討論室與權限。
+
+## 📌 當前工作狀態 (Current Session)
+* **【當前核心任務】**：第三版重構已完成程式與測試，收尾文件（README／REPORT／PROTOCOL）與數字校正。
+* **【當前執行步驟 (Step-by-Step)】**：
+  * [x] 建立 `quotesys/` 套件：config、domain（catalog / models / errors / engine）、storage（database）、transport（protocol / server / client）、cli
+  * [x] 建立 `quotesys/ui/`：bridge（純 Python 可測 API）、desktop（webui2 兩視窗）、preview（stdlib HTTP 預覽，供截圖與瀏覽器除錯）、pages、static
+  * [x] 移除 Flask（`web/`）與舊的 `server/`、`client.py`
+  * [x] 重寫測試 222 個（engine 80、database 36、server 40、bridge 33、protocol 20、client 13）
+  * [x] 更新 `tools/demo.py`、`benchmark.py`、`metrics.py` 的匯入路徑
+  * [x] 新增 `tools/diagrams.js`（8 張架構圖）與 `tools/charts.js`（8 張統計圖）
+  * [x] 重拍三個本地頁面截圖與 CLI 截圖（preview --demo + headless Edge）
+  * [x] 重寫 `README.md`、`docs/REPORT.md`、`docs/PROTOCOL.md`（架構章節併入 REPORT，不另開 ARCHITECTURE.md 避免重複）
+  * [x] 全量測試（222 passed / 28.652s）、demo、metrics、charts 重跑，文件數字對齊
+* **【為什麼需要這樣做】**：前一版為了「看起來不像 AI」而刻意扁平化，導致模組責任模糊、UI 只有 Flask 一種。這一版要能當正式交付：分層清楚、有介面、有架構圖、每個功能都有測試。
+* **【與前一步驟的關聯】**：價目與計算規則完全不變（回歸數字 77,750 / 100,925 維持），只改結構、介面與文件。
+
+## 🧠 AI 防忘筆記 (Working Memory Stack)
+> 上下文斷掉時先看這裡。
+* **目前大腦裡的變數快取**：
+  * 價目：基礎 3,000、標準 15,000、進階 32,000、UIUX 5,000、重構 40,000、咨詢 1,000。
+  * 主機 1,000／年、維護 300（基礎）／1,200（其他）每月、網域 700／年、敏感 30,000、源代碼 100,000。
+  * 兩張示範報價：一次性 46,550 / 72,125；首期 77,750 / 100,925。
+  * 量測數字（write 進 `tools/metrics.json`）：循序查詢 5.18 ms/次、20 客戶端併發 188 次/秒、報價 6.85 ms/次；LOC 總計 5,551（測試 1,482）。
+  * 示範資料：34 題、2 張報價、3 筆聊天。
+  * `webui2` 2.5.8 已安裝，匯入方式 `from webui import webui`；JS 端 `webui.call('api', str)`，Python 端 `event.get_string()` / `event.return_string()`。
+  * `webui.Window()` 可開多個視窗，主執行緒最後呼叫 `webui.wait()`；視窗標題是「伺服器主控台」「討論室」，尺寸 (1200,840)、(1120,800)，用 `set_position(40,40)` 與 `(120,120)` 錯開（都用 `set_center()` 會完全重疊）。
+* **潛在隱患/未完成的思緒**：
+  * Bridge 指令共 23 個（server 10、client 9、quote 4），文件若再增減要同步 PROTOCOL 與 REPORT 的表格。
+  * `data/qa.db` 由 TCP 伺服器與 UI 共用，必須 WAL + busy_timeout。
+  * Windows 上測試 `tearDown` 要等 0.2 秒再刪暫存資料夾，否則 SQLite 鎖檔（WinError 32）。
+  * 截圖走 `quotesys.ui.preview --demo` + headless Edge，不要靠 webui 開的實體瀏覽器。
+  * webui2 頁面切換用頁內連結（`/pages/quote.html`），不是重新 `window.show()`。
+* **下一步直覺**：文件已完成；若之後要改價目，先改 `catalog.py`，再跑 `test_engine`，最後重跑 `tools.metrics` 與 `tools.charts.js`。
+
+## ⚠️ 核心注意事項 (High Priority Caveats)
+* **死線規則**：
+  * 價格不得偏離官網；改價要更新抓取日期。
+  * 金額一律整數 TWD。
+  * `domain` 層不得 import `socket`、`sqlite3`、`webui`、`flask`（保持純計算）。
+  * UI 不得自行計算金額，一律呼叫 domain 的 `build_quote()`。
+  * 文件使用繁體中文、正式語氣、含架構圖；圖檔由 `tools/*.js` 產生，不手改 SVG。
+* **歷史教訓**：
+  * `commission.html` 會 308 到 `/commission`，抓不到內容。
+  * 完整價目在 `JS/common.js` 的 `prices` 陣列。
+  * `with sqlite3.connect()` 不會關連線，要自己包 contextmanager。
+  * 廣播時對已斷線 socket `sendall` 會丟 `OSError`，要逐個接住。
+  * 測試讀 socket 要「讀到符合的 type 為止」，因為隨時有加入／離開廣播插入。
+  * Edge headless 對長頁面高度不穩，要給足高度再裁掉底部空白。
+  * 官方 `.svg` 圖裡的 `<text>` 不會自動換行，長標籤要手動斷行，否則會溢出框線。
+
+## 📂 當前文件結構與模塊解析 (Project Architecture)
+* `quotesys/config.py`：路徑、預設埠、`EVENT_BUFFER_SIZE=400` 等常數（唯一設定來源）。
+* `quotesys/domain/catalog.py`：48 項價目與折扣中繼資料。
+* `quotesys/domain/models.py`：`QuoteRequest`、`QuoteLine`、`Quote` dataclass 與序列化。
+* `quotesys/domain/engine.py`：`parse_request()` 與 `build_quote()`，純計算。
+* `quotesys/domain/errors.py`：`QuoteError`（彙整所有驗證問題）。
+* `quotesys/storage/database.py`：`Database`（qa / quotes / chat、統計、模糊搜尋、WAL）。
+* `quotesys/transport/protocol.py`：`encode_message` / `decode_message` / `MessageReader`。
+* `quotesys/transport/server.py`：`QuoteServer`、`ClientSession`、廣播、日誌環形緩衝。
+* `quotesys/transport/client.py`：`RoomClient`，供 CLI 與 UI 共用。
+* `quotesys/cli.py`：`server_main()`、`client_main()`（主控台入口）。
+* `quotesys/ui/bridge.py`：`Bridge`，JSON 指令分派（不依賴 webui，可單測）。
+* `quotesys/ui/desktop.py`：webui2 兩個視窗啟動器。
+* `quotesys/ui/preview.py`：stdlib HTTP 預覽伺服器（開發／截圖用）。
+* `quotesys/ui/pages/`：`server.html`、`chat.html`、`quote.html`。
+* `quotesys/ui/static/`：`app.css`、`bridge.js`、`server.js`、`chat.js`、`quote.js`。
+* `tests/`：222 個 unittest 案例。
+* `tools/`：demo、benchmark、metrics、charts.js、diagrams.js。
+* `docs/`：`REPORT.md`（含架構章節）、`PROTOCOL.md`、`images/ui-*.png`、`images/cli-demo.png`、`images/diagrams/`、`images/charts/`。
+
+## ⏳ 歷史狀態清理區 (Archived Conclusions)
+* 第二版的扁平結構（`server/quote.py` 等五檔）與 Flask 後台已淘汰，別再引用。
+* 舊版 150 個測試的數字已失效，現行基準是 222 個。

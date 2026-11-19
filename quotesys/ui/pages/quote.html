@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <title>報價試算｜網頁報價協作系統</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>報價試算</h1>
+    <span class="meta" id="source">價目來源載入中…</span>
+    <span class="spacer"></span>
+    <span class="badge" id="conn"><span class="dot"></span><span id="conn-text">未連線</span></span>
+    <a class="btn" href="/pages/chat.html" style="text-decoration:none">回討論室</a>
+    <button class="primary" id="btn-submit">送出到討論室</button>
+  </header>
+
+  <main>
+    <div class="grid" style="grid-template-columns: minmax(0, 1.05fr) minmax(360px, .95fr)" id="layout">
+      <div class="grid" style="gap:16px">
+        <div class="card">
+          <h2>方案</h2>
+          <div class="pick" id="plans"></div>
+        </div>
+
+        <div class="card" id="detail-card">
+          <h2>網站類型（可多選）</h2>
+          <div class="pick" id="types"></div>
+
+          <div class="grid cols-3" style="margin-top:16px">
+            <div>
+              <label class="field" for="style">風格</label>
+              <select id="style"></select>
+            </div>
+            <div>
+              <label class="field" for="content">內容製作</label>
+              <select id="content"></select>
+            </div>
+            <div>
+              <label class="field" for="host_years">主機年數</label>
+              <input id="host_years" type="number" min="0" max="10" value="1">
+            </div>
+          </div>
+
+          <h2 style="margin-top:18px">加購項目</h2>
+          <div class="pick" id="options"></div>
+
+          <div class="grid cols-3" style="margin-top:16px">
+            <div>
+              <label class="field" for="extra_areas">額外功能區域</label>
+              <input id="extra_areas" type="number" min="0" max="100" value="0">
+            </div>
+            <div>
+              <label class="field" for="languages">語言總數</label>
+              <input id="languages" type="number" min="1" max="20" value="1">
+            </div>
+            <div>
+              <label class="field" for="domain_years">自訂網域年數</label>
+              <input id="domain_years" type="number" min="0" max="10" value="0">
+            </div>
+            <div>
+              <label class="field" for="extra_pre_changes">額外部署前修改</label>
+              <input id="extra_pre_changes" type="number" min="0" max="100" value="0">
+            </div>
+            <div>
+              <label class="field" for="extra_post_changes">額外部署後修改</label>
+              <input id="extra_post_changes" type="number" min="0" max="100" value="0">
+            </div>
+          </div>
+
+          <div class="pick" style="margin-top:16px">
+            <label><input type="checkbox" id="source_code"> 加購源代碼（100,000，取消贈送主機年）</label>
+            <label><input type="checkbox" id="sensitive"> 含敏感訊息內容（主機與維護加倍）</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid" style="gap:16px; align-content:start">
+        <div class="card">
+          <h2>即時試算</h2>
+          <div id="preview" class="hint">選擇方案後會自動計算。</div>
+        </div>
+        <div class="card">
+          <h2>最近的報價單</h2>
+          <div id="history" class="hint">—</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/static/bridge.js"></script>
+  <script src="/static/quote.js"></script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <title>討論室｜網頁報價協作系統</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>討論室</h1>
+    <span class="badge" id="state"><span class="dot"></span><span id="state-text">未連線</span></span>
+    <span class="meta" id="room">—</span>
+    <span class="spacer"></span>
+    <a class="btn" href="/pages/quote.html" style="text-decoration:none">報價試算</a>
+    <label class="meta" for="host">主機</label>
+    <input id="host" value="127.0.0.1" style="width:120px">
+    <label class="meta" for="port">Port</label>
+    <input id="port" value="1060" inputmode="numeric" style="width:80px">
+    <label class="meta" for="name">暱稱</label>
+    <input id="name" value="劉筱駿" style="width:110px">
+    <button class="primary" id="btn-connect">連線</button>
+    <button id="btn-disconnect" disabled>離線</button>
+  </header>
+
+  <main>
+    <div class="grid" style="grid-template-columns: minmax(0, 1fr) 280px">
+      <div class="card">
+        <h2>即時討論</h2>
+        <div class="messages" id="messages">
+          <p class="hint">尚未連線。按右上角「連線」加入討論室。</p>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <input id="input" placeholder="輸入訊息，Enter 送出；!stats、!who、!history 可查系統狀態" disabled>
+          <button class="primary" id="btn-send" disabled>送出</button>
+        </div>
+        <div class="chips" style="margin-top:10px">
+          <button class="chip" data-cmd="help">!help</button>
+          <button class="chip" data-cmd="stats">!stats</button>
+          <button class="chip" data-cmd="who">!who</button>
+          <button class="chip" data-cmd="history">!history</button>
+          <button class="chip" data-cmd="list">!list</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>線上使用者</h2>
+        <div id="roster"><p class="hint">—</p></div>
+        <h2 style="margin-top:18px">我的身分</h2>
+        <table>
+          <tbody>
+            <tr><th>名稱</th><td id="me-name">—</td></tr>
+            <tr><th>ID</th><td class="mono" id="me-id">—</td></tr>
+            <tr><th>伺服器</th><td id="me-server">—</td></tr>
+          </tbody>
+        </table>
+        <h2 style="margin-top:18px">提問</h2>
+        <input id="ask" placeholder="例如：企業官網要多少錢？" disabled>
+        <button id="btn-ask" style="margin-top:8px;width:100%" disabled>查詢知識庫</button>
+        <p class="hint" style="margin-top:10px">報價試算請開「報價試算」頁，金額由伺服器計算。</p>
+      </div>
+    </div>
+  </main>
+
+  <script src="/static/bridge.js"></script>
+  <script src="/static/chat.js"></script>
+</body>
+</html>

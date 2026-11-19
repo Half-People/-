@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <title>伺服器主控台｜網頁報價協作系統</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>伺服器主控台</h1>
+    <span class="meta" id="protocol">NDJSON/1.0</span>
+    <span class="spacer"></span>
+    <span class="badge" id="state"><span class="dot"></span><span id="state-text">未啟動</span></span>
+    <label class="meta" for="port">Port</label>
+    <input id="port" value="1060" inputmode="numeric" style="width:84px">
+    <button class="primary" id="btn-start">啟動</button>
+    <button id="btn-stop">停止</button>
+  </header>
+
+  <nav class="tabs">
+    <button data-tab="overview">概況</button>
+    <button data-tab="log">即時日誌</button>
+    <button data-tab="qa">問答資料</button>
+    <button data-tab="quotes">報價紀錄</button>
+    <button data-tab="chat">討論紀錄</button>
+  </nav>
+
+  <main>
+    <section data-panel="overview">
+      <div class="stats" style="margin-bottom:16px">
+        <div class="stat"><div class="label">線上使用者</div><div class="value" id="s-online">0</div></div>
+        <div class="stat"><div class="label">問答筆數</div><div class="value" id="s-questions">0</div></div>
+        <div class="stat"><div class="label">報價單</div><div class="value" id="s-quotes">0</div></div>
+        <div class="stat"><div class="label">討論訊息</div><div class="value" id="s-chat">0</div></div>
+      </div>
+
+      <div class="grid cols-2">
+        <div class="card">
+          <h2>連線中的客戶端</h2>
+          <table>
+            <thead><tr><th>名稱</th><th>來源</th><th>連線時間</th></tr></thead>
+            <tbody id="sessions"></tbody>
+          </table>
+          <p class="hint" style="margin:10px 0 0">客戶端可同時開啟多個，所有發言與報價都會即時廣播。</p>
+        </div>
+        <div class="card">
+          <h2>執行環境</h2>
+          <table>
+            <tbody>
+              <tr><th>監聽位址</th><td class="mono" id="e-address">—</td></tr>
+              <tr><th>啟動時間</th><td id="e-started">—</td></tr>
+              <tr><th>價目來源</th><td class="mono" id="e-source">—</td></tr>
+              <tr><th>資料庫</th><td class="mono" id="e-db">—</td></tr>
+              <tr><th>熱門問題</th><td id="e-top">—</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section data-panel="log" class="hidden">
+      <div class="card">
+        <h2>伺服器日誌（最新 120 筆）</h2>
+        <pre class="log" id="log"></pre>
+      </div>
+    </section>
+
+    <section data-panel="qa" class="hidden">
+      <div class="grid cols-2">
+        <div class="card">
+          <h2>新增／更新問答</h2>
+          <label class="field" for="qa-question">問題</label>
+          <input id="qa-question" placeholder="例如：企業官網要多少錢？">
+          <label class="field" for="qa-answer" style="margin-top:10px">答案</label>
+          <textarea id="qa-answer" rows="5" placeholder="回答內容會直接回給客戶端"></textarea>
+          <div class="row" style="margin-top:12px">
+            <div style="flex:1">
+              <label class="field" for="qa-category">分類</label>
+              <input id="qa-category" value="報價">
+            </div>
+            <button class="primary" id="btn-qa-add">儲存</button>
+          </div>
+          <p class="hint" style="margin-top:10px">問題會正規化（去空白、去問號、轉小寫），重複的問題直接覆蓋答案。</p>
+        </div>
+        <div class="card">
+          <h2>知識庫</h2>
+          <table>
+            <thead><tr><th>問題</th><th class="num">查詢</th><th></th></tr></thead>
+            <tbody id="qa-list"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section data-panel="quotes" class="hidden">
+      <div class="grid cols-2">
+        <div class="card">
+          <h2>最近的報價單</h2>
+          <table>
+            <thead><tr><th class="num">#</th><th>客戶</th><th>時間</th><th class="num">首期總額</th></tr></thead>
+            <tbody id="quote-list"></tbody>
+          </table>
+          <div class="row" style="margin-top:12px">
+            <button id="btn-quotes-refresh">重新整理</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>報價明細</h2>
+          <div id="quote-detail" class="hint">從左邊選一張報價單。</div>
+        </div>
+      </div>
+    </section>
+
+    <section data-panel="chat" class="hidden">
+      <div class="card">
+        <h2>討論紀錄（已寫入 SQLite）</h2>
+        <div class="messages" id="chat-log"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/bridge.js"></script>
+  <script src="/static/server.js"></script>
+</body>
+</html>

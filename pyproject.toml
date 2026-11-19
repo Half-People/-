@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "quotesys"
+version = "1.0.0"
+description = "網頁報價協作系統：多客戶端 TCP 討論室 + 即時報價 + webui2 桌面介面"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["webui2>=2.5.8"]
+
+[project.optional-dependencies]
+dev = []
+
+[project.scripts]
+quoteroom-server = "quotesys.cli:server_main"
+quoteroom-client = "quotesys.cli:client_main"
+quoteroom-desktop = "quotesys.ui.desktop:main"
+quoteroom-preview = "quotesys.ui.preview:main"
+
+[tool.setuptools.packages.find]
+include = ["quotesys*"]
+
+[tool.setuptools.package-data]
+"quotesys.ui" = ["pages/*.html", "static/*"]
