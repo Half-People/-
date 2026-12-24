@@ -72,10 +72,13 @@ class ConsoleClient:
         elif kind == "system":
             self._print(f"[系統] {message.get('text')}")
         elif kind == "answer":
+            who = message.get("from")
+            if who:
+                self._print(f"\n[提問] {who}：{message.get('question')}")
             if message.get("status") == "success":
-                self._print(f"\n[回答] {message.get('answer')}")
+                self._print(f"[回答] {message.get('answer')}")
             else:
-                self._print(f"\n[查詢] {message.get('message')}")
+                self._print(f"[查詢] {message.get('message')}")
                 for suggestion in message.get("suggestions", []):
                     self._print(f"  - {suggestion}")
         elif kind == "quote":

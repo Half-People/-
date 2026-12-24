@@ -29,12 +29,16 @@ def connect(port, name):
             return sock, reader
 
 
-def request(sock, reader, payload, expected):
+def request(sock, reader, payload, expected, sender=None):
     sock.sendall(encode_message(payload))
     while True:
         message = reader.read()
-        if message["type"] in expected:
-            return message
+        if message["type"] not in expected:
+            continue
+        # 提問與回答現在會廣播給所有人，並列測試時要忽略別人的 answer。
+        if sender is not None and message.get("from") not in (None, sender):
+            continue
+        return message
 
 
 def run_benchmark(sequential=500, clients=20, per_client=50, quotes=200):
@@ -48,7 +52,7 @@ def run_benchmark(sequential=500, clients=20, per_client=50, quotes=200):
 
         started = time.perf_counter()
         for _ in range(sequential):
-            request(sock, reader, {"type": "ask", "question": "企業官網要多少錢？"}, {"answer"})
+            request(sock, reader, {"type": "ask", "question": "企業官網要多少錢？"}, {"answer"}, sender="bench")
         seconds = time.perf_counter() - started
         result["sequential"] = {
             "count": sequential,
@@ -58,10 +62,11 @@ def run_benchmark(sequential=500, clients=20, per_client=50, quotes=200):
         }
 
         def worker(index, results):
-            worker_sock, worker_reader = connect(port, f"bench-{index}")
+            name = f"bench-{index}"
+            worker_sock, worker_reader = connect(port, name)
             started_at = time.perf_counter()
             for _ in range(per_client):
-                request(worker_sock, worker_reader, {"type": "ask", "question": "標準版多少錢？"}, {"answer"})
+                request(worker_sock, worker_reader, {"type": "ask", "question": "標準版多少錢？"}, {"answer"}, sender=name)
             results[index] = time.perf_counter() - started_at
             worker_sock.close()
 

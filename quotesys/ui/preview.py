@@ -47,6 +47,10 @@ class PreviewHandler(BaseHTTPRequestHandler):
             self.send_header("Location", "/pages/server.html")
             self.end_headers()
             return
+        if route == "/webui.js":
+            # 預覽模式沒有 webui2 的橋接腳本；回空的讓 bridge.js 走 fetch("/api")。
+            self._send(200, b"", "application/javascript; charset=utf-8")
+            return
         if route.startswith("/pages/") or route.startswith("/static/"):
             target = (UI_DIR / route.lstrip("/")).resolve()
             if not str(target).startswith(str(UI_DIR.resolve())) or not target.is_file():

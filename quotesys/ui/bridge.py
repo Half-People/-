@@ -28,10 +28,20 @@ from ..transport.server import QuoteServer
 
 
 class Bridge:
-    def __init__(self, paths: AppPaths | None = None, database: Database | None = None):
+    def __init__(
+        self,
+        paths: AppPaths | None = None,
+        database: Database | None = None,
+        server: QuoteServer | None = None,
+        default_name: str = "訪客",
+    ):
         self.paths = paths or AppPaths()
         self.db = database or Database(self.paths.db, self.paths.seed)
-        self.server = QuoteServer((DEFAULT_HOST, DEFAULT_PORT), database=self.db)
+        # 傳入既有的 server 時代表這是附加在共用伺服器上的客戶端 Bridge：
+        # 共用同一個伺服器與資料庫，但各自有自己的 RoomClient 與訊息佇列。
+        self._owns_server = server is None
+        self.server = server or QuoteServer((DEFAULT_HOST, DEFAULT_PORT), database=self.db)
+        self.default_name = default_name
         self.client: RoomClient | None = None
         self.messages: deque[dict] = deque(maxlen=EVENT_BUFFER_SIZE)
         self._seq = 0
@@ -111,7 +121,7 @@ class Bridge:
         client = self.client
         return {
             "connected": bool(client and client.connected),
-            "name": client.name if client else "訪客",
+            "name": client.name if client else self.default_name,
             "host": client.host if client else DEFAULT_CLIENT_HOST,
             "port": client.port if client else DEFAULT_PORT,
             "server_name": client.server_name if client else None,
@@ -240,4 +250,5 @@ class Bridge:
     def shutdown(self):
         if self.client:
             self.client.close()
-        self.server.stop()
+        if self._owns_server:
+            self.server.stop()

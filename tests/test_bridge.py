@@ -229,5 +229,92 @@ class QuoteCommandTest(BridgeTestCase):
         self.assertEqual(self.call("quote.history")["quotes"], [])
 
 
+class SharedBridgeTest(TempDirMixin):
+    """桌面模式：主控台 Bridge 擁有伺服器，兩個客戶端 Bridge 附加在同一台伺服器上。"""
+
+    def setUp(self):
+        super().setUp()
+        self.server_bridge = Bridge(AppPaths.in_directory(self._dir))
+        started = self.server_bridge.dispatch("server.start", {"port": 0, "host": "127.0.0.1"})
+        self.assertTrue(started["ok"], started)
+        self.port = started["port"]
+        self.clients = [self._attach("客戶 A"), self._attach("客戶 B")]
+
+    def tearDown(self):
+        for client in self.clients:
+            client.shutdown()
+        self.server_bridge.shutdown()
+        super().tearDown()
+
+    def _attach(self, name):
+        return Bridge(
+            paths=self.server_bridge.paths,
+            database=self.server_bridge.db,
+            server=self.server_bridge.server,
+            default_name=name,
+        )
+
+    def connect(self, bridge, name):
+        result = bridge.dispatch("client.connect", {"host": "127.0.0.1", "port": self.port, "name": name})
+        self.assertTrue(result["ok"], result)
+        return result
+
+    def wait_for(self, bridge, kind, timeout=3.0):
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            for message in bridge.dispatch("client.messages", {"since": 0})["messages"]:
+                if message.get("type") == kind:
+                    return message
+            time.sleep(0.03)
+        self.fail(f"等不到 {kind}：{bridge.dispatch('client.messages', {'since': 0})['messages']}")
+
+    def test_default_name_before_connect(self):
+        self.assertEqual(self.clients[0].dispatch("client.status")["client"]["name"], "客戶 A")
+        self.assertFalse(self.clients[1].dispatch("client.status")["client"]["connected"])
+
+    def test_two_clients_share_server_but_keep_own_connection(self):
+        self.connect(self.clients[0], "客戶 A")
+        self.connect(self.clients[1], "客戶 B")
+        self.assertEqual(self.wait_for(self.clients[0], "joined")["name"], "客戶 A")
+        self.assertEqual(self.wait_for(self.clients[1], "joined")["name"], "客戶 B")
+        status = self.server_bridge.dispatch("server.status")["status"]
+        self.assertEqual(status["online"], 2)
+        self.assertEqual({session["name"] for session in status["sessions"]}, {"客戶 A", "客戶 B"})
+
+    def test_chat_broadcasts_between_clients(self):
+        self.connect(self.clients[0], "客戶 A")
+        self.connect(self.clients[1], "客戶 B")
+        self.wait_for(self.clients[0], "joined")
+        self.wait_for(self.clients[1], "joined")
+        self.assertTrue(self.clients[0].dispatch("client.send", {"text": "大家安安"})["ok"])
+        message = self.wait_for(self.clients[1], "chat")
+        self.assertEqual(message["from"], "客戶 A")
+        self.assertEqual(message["text"], "大家安安")
+
+    def test_ask_broadcasts_between_clients(self):
+        self.connect(self.clients[0], "客戶 A")
+        self.connect(self.clients[1], "客戶 B")
+        self.wait_for(self.clients[1], "joined")
+        self.assertTrue(self.clients[0].dispatch("client.ask", {"question": "基礎版多少錢？"})["ok"])
+        message = self.wait_for(self.clients[1], "answer")
+        self.assertEqual(message["from"], "客戶 A")
+        self.assertEqual(message["status"], "success")
+        self.assertIn("3,000", message["answer"])
+
+    def test_disconnect_one_client_keeps_other_connected(self):
+        self.connect(self.clients[0], "客戶 A")
+        self.connect(self.clients[1], "客戶 B")
+        self.wait_for(self.clients[1], "joined")
+        self.clients[0].dispatch("client.disconnect")
+        self.assertFalse(self.clients[0].dispatch("client.status")["client"]["connected"])
+        self.assertTrue(self.clients[1].dispatch("client.status")["client"]["connected"])
+        self.assertTrue(self.clients[1].dispatch("client.send", {"text": "還有人在嗎"})["ok"])
+        self.wait_for(self.clients[1], "chat")
+
+    def test_client_shutdown_keeps_shared_server_running(self):
+        self.clients[0].shutdown()
+        self.assertTrue(self.server_bridge.dispatch("server.status")["status"]["running"])
+
+
 if __name__ == "__main__":
     unittest.main()

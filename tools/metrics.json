@@ -1,23 +1,23 @@
 {
-  "generated_at": "2026-11-19T10:38:10+08:00",
+  "generated_at": "2026-12-24T12:19:39+08:00",
   "tests": {
-    "test_bridge": 33,
+    "test_bridge": 39,
     "test_client": 13,
     "test_database": 36,
     "test_engine": 80,
     "test_protocol": 20,
-    "test_server": 40
+    "test_server": 42
   },
   "loc": {
     "domain": 756,
     "storage": 230,
-    "transport": 709,
-    "ui-python": 497,
-    "ui-frontend": 1167,
-    "cli": 331,
-    "tests": 1482,
-    "tools": 379,
-    "total": 5551
+    "transport": 716,
+    "ui-python": 614,
+    "ui-frontend": 1289,
+    "cli": 334,
+    "tests": 1588,
+    "tools": 384,
+    "total": 5911
   },
   "plans": [
     {
@@ -91,7 +91,7 @@
   "quotes": {
     "1": {
       "currency": "TWD",
-      "created_at": "2026-11-19T10:37:51+08:00",
+      "created_at": "2026-12-24T12:19:36+08:00",
       "base": {
         "code": "std",
         "name": "標準版",
@@ -216,7 +216,7 @@
     },
     "2": {
       "currency": "TWD",
-      "created_at": "2026-11-19T10:37:51+08:00",
+      "created_at": "2026-12-24T12:19:37+08:00",
       "base": {
         "code": "adv",
         "name": "進階版",
@@ -351,21 +351,21 @@
   "perf": {
     "sequential": {
       "count": 500,
-      "seconds": 2.589,
-      "ms_each": 5.18,
-      "per_second": 193.0
+      "seconds": 4.076,
+      "ms_each": 8.15,
+      "per_second": 123.0
     },
     "concurrent": {
       "clients": 20,
       "per_client": 50,
       "total": 1000,
-      "seconds": 5.329,
-      "per_second": 188.0
+      "seconds": 7.784,
+      "per_second": 128.0
     },
     "quote": {
       "count": 200,
-      "seconds": 1.37,
-      "ms_each": 6.85
+      "seconds": 4.584,
+      "ms_each": 22.92
     }
   }
 }

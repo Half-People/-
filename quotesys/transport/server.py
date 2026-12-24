@@ -315,23 +315,30 @@ class QuoteServer:
 
         answer = self.db.get_answer(question)
         if answer is None:
-            self._safe_send(
-                session,
+            self._broadcast(
                 {
                     "type": "answer",
+                    "from": session.name,
                     "question": question,
                     "answer": None,
                     "status": "not_found",
                     "suggestions": self.db.find_similar(question),
                     "message": "找不到完全相符的答案，試試下面的問題或使用 /quote。",
                     "ts": _ts(),
-                },
+                }
             )
             self.logger.info("ASK(miss) %s：%s", session.name, question)
             return True
 
-        self._safe_send(
-            session, {"type": "answer", "question": question, "answer": answer, "status": "success", "ts": _ts()}
+        self._broadcast(
+            {
+                "type": "answer",
+                "from": session.name,
+                "question": question,
+                "answer": answer,
+                "status": "success",
+                "ts": _ts(),
+            }
         )
         self.logger.info("ASK %s：%s", session.name, question)
         return True

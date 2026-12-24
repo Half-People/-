@@ -186,6 +186,7 @@ async function refreshConn() {
   state.connected = !!res.client.connected;
   $("conn").className = "badge " + (state.connected ? "on" : "off");
   $("conn-text").textContent = state.connected ? `已連線：${res.client.name}` : "未連線";
+  document.title = state.connected ? `報價試算｜${res.client.name}` : "報價試算｜網頁報價協作系統";
 }
 
 async function boot() {

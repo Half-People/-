@@ -93,7 +93,7 @@ ${text(x, y, content, { size, anchor: "middle", fill: opts.fill || MUTED })}`;
   body += band({ x: 40, y: 84, w: 820, h: 96, label: "介面層（ui）", tone: C.ui });
   body += box({
     x: 60, y: 96, w: 240, h: 70, title: "desktop.py", tone: C.ui,
-    lines: ["webui2 開兩個視窗", "把 JS 呼叫接到 Bridge"],
+    lines: ["webui2 開三個視窗", "把 JS 呼叫接到 Bridge"],
   });
   body += box({
     x: 320, y: 96, w: 250, h: 70, title: "pages / static", tone: C.ui,
@@ -480,9 +480,10 @@ ${text(x + w / 2, y + 34, stereotype, { size: 10, anchor: "middle", fill: MUTED 
   body += `<rect x="30" y="86" width="470" height="300" rx="14" fill="#f8fafc" stroke="${LINE}" stroke-width="1.4" stroke-dasharray="6 4"/>`;
   body += text(50, 110, "桌面介面行程（python -m quotesys desktop）", { size: 12.5, weight: 600 });
 
-  body += box({ x: 52, y: 130, w: 200, h: 96, title: "視窗 1：伺服器主控台", tone: C.ui, lines: ["啟動／停止伺服器", "線上名單、即時日誌", "問答與報價紀錄"] });
-  body += box({ x: 276, y: 130, w: 200, h: 96, title: "視窗 2：客戶端", tone: C.ui, lines: ["討論室（chat.html）", "報價試算（quote.html）", "共用同一個 Bridge"] });
-  body += box({ x: 52, y: 250, w: 424, h: 104, title: "Bridge + QuoteServer（同一個 Python 行程）", tone: C.transport, lines: ["Bridge.dispatch 處理所有前端指令", "內嵌 TCP Server（執行緒池，每連線一條執行緒）", "RoomClient 代表「本機這個使用者」"] });
+  body += box({ x: 52, y: 130, w: 132, h: 96, title: "視窗 1：主控台", tone: C.ui, lines: ["啟動／停止伺服器", "線上名單、日誌", "問答與報價紀錄"] });
+  body += box({ x: 198, y: 130, w: 132, h: 96, title: "視窗 2：客戶 A", tone: C.ui, lines: ["討論室／報價試算", "自己的 Bridge", "自己的 RoomClient"] });
+  body += box({ x: 344, y: 130, w: 132, h: 96, title: "視窗 3：客戶 B", tone: C.ui, lines: ["討論室／報價試算", "自己的 Bridge", "自己的 RoomClient"] });
+  body += box({ x: 52, y: 250, w: 424, h: 104, title: "QuoteServer + 共用資料庫（同一個 Python 行程）", tone: C.transport, lines: ["啟動時自動啟動伺服器，兩個客戶端 Bridge 附加其上", "Bridge.dispatch 處理前端指令；各自持有 RoomClient", "內嵌 TCP Server（每連線一條執行緒）與 SQLite"] });
 
   body += box({ x: 600, y: 130, w: 280, h: 96, title: "其他客戶端", tone: C.neutral, lines: ["python -m quotesys client", "或另一台電腦的桌面介面"] });
   body += box({ x: 600, y: 262, w: 280, h: 72, title: "SQLite：data/qa.db", tone: C.storage, lines: ["qa / quotes / chat", "WAL + busy_timeout 5000ms"] });
@@ -493,11 +494,12 @@ ${text(x + w / 2, y + 34, stereotype, { size: 10, anchor: "middle", fill: MUTED 
   body += wire([[476, 300], [600, 300]], { color: C.storage.stroke });
   body += text(537, 292, "SQL", { size: 11, anchor: "middle", fill: MUTED, halo: true });
   body += wire([[476, 330], [560, 330], [560, 396], [600, 396]], { color: C.neutral.stroke });
-  body += wire([[252, 226], [252, 250]], { color: C.ui.stroke });
-  body += wire([[376, 226], [376, 250]], { color: C.ui.stroke });
+  body += wire([[118, 226], [118, 250]], { color: C.ui.stroke });
+  body += wire([[264, 226], [264, 250]], { color: C.ui.stroke });
+  body += wire([[410, 226], [410, 250]], { color: C.ui.stroke });
 
-  body += text(40, 430, "三個頁面共用一個行程與一份狀態：換頁（討論室 ↔ 報價試算）不會斷線，送出的報價也會立刻出現在", { size: 11.5, fill: MUTED });
-  body += text(40, 450, "另一個視窗的日誌與紀錄裡。也可以用 preview 模式在一般瀏覽器開同一組頁面。", { size: 11.5, fill: MUTED });
+  body += text(40, 430, "三個視窗共用一個行程：換頁（討論室 ↔ 報價試算）不會斷線；客戶 A 送出的訊息與報價會立刻出現在客戶 B 與主控台。", { size: 11.5, fill: MUTED });
+  body += text(40, 450, "主控台 Bridge 擁有伺服器與資料庫，兩個客戶端 Bridge 共用它們、各自持有 RoomClient；也可用 preview 在瀏覽器開同一組頁面。", { size: 11.5, fill: MUTED });
 
-  save("deployment.svg", frame(width, height, "執行時架構", "兩個 webui2 視窗、一個內嵌 TCP 伺服器、一個 SQLite 檔", body));
+  save("deployment.svg", frame(width, height, "執行時架構", "三個 webui2 視窗（主控台＋兩個客戶端）、一個內嵌 TCP 伺服器、一個 SQLite 檔", body));
 }

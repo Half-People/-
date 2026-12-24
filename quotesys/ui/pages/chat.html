@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <title>討論室｜網頁報價協作系統</title>
+  <script src="/webui.js"></script>
   <link rel="stylesheet" href="/static/app.css">
 </head>
 <body>
@@ -17,20 +18,25 @@
     <label class="meta" for="port">Port</label>
     <input id="port" value="1060" inputmode="numeric" style="width:80px">
     <label class="meta" for="name">暱稱</label>
-    <input id="name" value="劉筱駿" style="width:110px">
+    <input id="name" placeholder="暱稱" style="width:110px">
     <button class="primary" id="btn-connect">連線</button>
     <button id="btn-disconnect" disabled>離線</button>
   </header>
 
   <main>
-    <div class="grid" style="grid-template-columns: minmax(0, 1fr) 280px">
+    <div class="grid" style="grid-template-columns: minmax(0, 1fr) 300px">
       <div class="card">
         <h2>即時討論</h2>
         <div class="messages" id="messages">
           <p class="hint">尚未連線。按右上角「連線」加入討論室。</p>
         </div>
-        <div class="row" style="margin-top:12px">
+        <div class="composer" style="margin-top:12px">
+          <div class="modes" id="modes">
+            <button type="button" class="mode active" data-mode="chat">討論</button>
+            <button type="button" class="mode" data-mode="ask">提問</button>
+          </div>
           <input id="input" placeholder="輸入訊息，Enter 送出；!stats、!who、!history 可查系統狀態" disabled>
+          <datalist id="qa-options"></datalist>
           <button class="primary" id="btn-send" disabled>送出</button>
         </div>
         <div class="chips" style="margin-top:10px">
@@ -53,10 +59,10 @@
             <tr><th>伺服器</th><td id="me-server">—</td></tr>
           </tbody>
         </table>
-        <h2 style="margin-top:18px">提問</h2>
-        <input id="ask" placeholder="例如：企業官網要多少錢？" disabled>
-        <button id="btn-ask" style="margin-top:8px;width:100%" disabled>查詢知識庫</button>
-        <p class="hint" style="margin-top:10px">報價試算請開「報價試算」頁，金額由伺服器計算。</p>
+        <h2 style="margin-top:18px">知識庫快速提問</h2>
+        <input id="qa-filter" placeholder="篩選問題，例如：付款、電商">
+        <div id="qa-quick" class="qa-quick"><p class="hint">—</p></div>
+        <p class="hint" style="margin-top:8px">點一下直接提問，共 <span id="qa-count">0</span> 題。報價試算請開「報價試算」頁。</p>
       </div>
     </div>
   </main>

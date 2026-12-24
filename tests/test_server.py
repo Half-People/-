@@ -111,6 +111,25 @@ class AskTest(ServerTestCase):
         call(client, {"type": "ask", "question": "問" * 501})
         self.assertEqual(self.read_until(client["reader"], "error")["code"], "invalid_question")
 
+    def test_question_and_answer_are_broadcast(self):
+        asker = self.connect("甲")
+        other = self.connect("乙")
+        call(asker, {"type": "ask", "question": "基礎版多少錢？"})
+        for client in (asker, other):
+            message = self.read_until(client["reader"], "answer")
+            self.assertEqual(message["from"], "甲")
+            self.assertEqual(message["question"], "基礎版多少錢？")
+            self.assertEqual(message["status"], "success")
+            self.assertIn("3,000", message["answer"])
+
+    def test_unknown_question_is_broadcast(self):
+        asker = self.connect("甲")
+        other = self.connect("乙")
+        call(asker, {"type": "ask", "question": "你們有賣潛水艇嗎"})
+        message = self.read_until(other["reader"], "answer")
+        self.assertEqual(message["from"], "甲")
+        self.assertEqual(message["status"], "not_found")
+
 
 class QuoteTest(ServerTestCase):
     SPEC = {"base": "std", "types": ["corporate"], "host_years": 1}
