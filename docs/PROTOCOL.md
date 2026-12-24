@@ -47,7 +47,7 @@ sequenceDiagram
 | `joined` | `name`, `previous_name` | 改名結果 |
 | `chat` | `from`, `text`, `ts` | 廣播的討論訊息 |
 | `system` | `text`, `ts`（指令回覆另含 `command`） | 系統訊息、指令輸出 |
-| `answer` | `question`, `answer`, `status`, `suggestions`, `ts` | `status` 為 `success` 或 `not_found` |
+| `answer` | `from`, `question`, `answer`, `status`, `suggestions`, `ts` | 廣播的提問與知識庫回覆；`from` 是發問者，`status` 為 `success` 或 `not_found` |
 | `quote` | `from`, `quote_id`, `quote` | 完整報價單（結構見下） |
 | `pong` | `ts` | 回應 `ping` |
 | `error` | `code`, `message`, `problems[]` | 錯誤，`code` 固定值如下 |
